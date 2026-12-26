@@ -12,7 +12,7 @@ public class RobotPigModel extends PigEntityModel<RobotPigEntity> {
     public static final EntityModelLayer LAYER = new EntityModelLayer(new Identifier("robot_angel_pig", "robot_pig"), "main");
     private static final String[] LEGS = {"right_hind_leg", "left_hind_leg", "right_front_leg", "left_front_leg"};
     private final ModelPart[] legs = new ModelPart[4];
-    private final ModelPart rightWing, leftWing, rightTip, leftTip;
+    private final ModelPart rightWing, leftWing, rightTip, leftTip, turbo;
 
     public RobotPigModel(ModelPart root) {
         super(root);
@@ -22,6 +22,7 @@ public class RobotPigModel extends PigEntityModel<RobotPigEntity> {
         leftWing = body.getChild("left_mount").getChild("wing");
         rightTip = rightWing.getChild("tip");
         leftTip = leftWing.getChild("tip");
+        turbo = root.getChild("head").getChild("turbo");
     }
 
     public static TexturedModelData getTexturedModelData() {
@@ -36,7 +37,12 @@ public class RobotPigModel extends PigEntityModel<RobotPigEntity> {
             .uv(90, 48).cuboid(-4.5f, -2.5f, -2.5f, 9, 5, 3)
             .uv(36, 32).cuboid(-5, -2.5f, -6, 1, 4, 4)
             .uv(36, 32).cuboid(4, -2.5f, -6, 1, 4, 4)
-            .uv(48, 32).cuboid(-4, -3.5f, -9, 8, 2, 1), ModelTransform.NONE);
+            .uv(48, 32).cuboid(-4, -3.5f, -9, 8, 4, 1), ModelTransform.NONE);
+
+        head.addChild("turbo", ModelPartBuilder.create()
+            .uv(108, 0).cuboid(-1, -8, -7, 2, 3, 8)
+            .uv(100, 12).cuboid(-6, -7, -4, 1, 5, 3)
+            .uv(100, 12).cuboid(5, -7, -4, 1, 5, 3), ModelTransform.NONE);
 
         ModelPartData body = root.addChild("body", ModelPartBuilder.create()
             .uv(28, 8).cuboid(-5, -10, -7, 10, 16, 8),
@@ -45,6 +51,10 @@ public class RobotPigModel extends PigEntityModel<RobotPigEntity> {
             .uv(64, 0).cuboid(-5, -10, -7, 10, 16, 8, new Dilation(0.35f)), ModelTransform.NONE);
         body.addChild("pack", ModelPartBuilder.create()
             .uv(86, 32).cuboid(-3, -7, 1, 6, 6, 3), ModelTransform.NONE);
+
+        body.addChild("rockets", ModelPartBuilder.create()
+            .uv(100, 0).cuboid(-7.4f, -2, -4, 2, 8, 2)
+            .uv(100, 0).cuboid(5.4f, -2, -4, 2, 8, 2), ModelTransform.NONE);
 
         addWing(body, "right_mount", -1);
         addWing(body, "left_mount", 1);
@@ -85,6 +95,12 @@ public class RobotPigModel extends PigEntityModel<RobotPigEntity> {
             float flight = MathHelper.lerp(thrust, hover, 1.45f);
             legs[i].pitch = MathHelper.lerp(open, legs[i].pitch, flight);
         }
+
+        // Rockets on: front legs stretch forward, hind legs back.
+        float boost = MathHelper.lerp(delta, pig.prevBoost, pig.boost);
+        for (int i = 2; i < 4; i++) legs[i].pitch = MathHelper.lerp(boost, legs[i].pitch, -1.45f);
+        for (int i = 0; i < 2; i++) legs[i].pitch = MathHelper.lerp(boost, legs[i].pitch, 1.45f);
+        turbo.visible = pig.hasTurbo();
 
         float flap = MathHelper.sin(age * 0.35f) * (0.35f - 0.25f * thrust);
         float lift = open * (0.2f + flap);      // up/down

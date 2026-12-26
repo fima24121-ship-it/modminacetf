@@ -13,7 +13,7 @@ public abstract class PlayerDismountMixin {
     @Inject(method = "shouldDismount", at = @At("HEAD"), cancellable = true)
     private void robotPig$keepSeat(CallbackInfoReturnable<Boolean> cir) {
         PlayerEntity player = (PlayerEntity) (Object) this;
-        if (player.getVehicle() instanceof RobotPigEntity pig && pig.isHighAboveGround()) {
+        if (player.getVehicle() instanceof RobotPigEntity pig && (pig.isHighAboveGround() || pig.isMovingFast())) {
             cir.setReturnValue(false);
         }
     }

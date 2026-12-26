@@ -20,10 +20,12 @@ public abstract class CameraLoopMixin {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null || !client.options.getPerspective().isFirstPerson()) return;
         if (client.player.getVehicle() instanceof RobotPigEntity pig) {
-            matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(
-                MathHelper.lerpAngleDegrees(tickDelta, pig.prevCamRoll, pig.camRoll)));
+            float boost = MathHelper.lerp(tickDelta, pig.prevBoost, pig.boost);
+            float time = pig.age + tickDelta;
+            float shake = boost * (pig.hasTurbo() ? 1.6f : 0.8f);
+            matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(MathHelper.sin(time * 2.7f) * shake));
             matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(
-                MathHelper.lerp(tickDelta, pig.prevCamPitch, pig.camPitch)));
+                MathHelper.lerp(tickDelta, pig.prevCamPitch, pig.camPitch) + MathHelper.sin(time * 3.9f) * shake * 0.6f));
         }
     }
 }
